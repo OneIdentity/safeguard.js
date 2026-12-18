@@ -25,7 +25,11 @@ export class TokenAuth implements Auth {
     return 'TokenAuth(pre-existing)';
   }
 
-  async authenticate(_host: string, _httpClient: HttpClient, _storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    _host: string,
+    _httpClient: HttpClient,
+    _storage: StorageProvider,
+  ): Promise<TokenSet> {
     return {
       accessToken: this.#accessToken,
       acquiredAt: Date.now(),

@@ -37,13 +37,21 @@ describe('resolveTlsConnectOptions — TLS version handling', () => {
   });
 
   it('does not auto-cap when the caller pins minVersion (Cert SNI TLS 1.3 route)', () => {
-    const connect = resolveTlsConnectOptions({ cert: 'cert-pem', key: 'key-pem', minVersion: 'TLSv1.3' });
+    const connect = resolveTlsConnectOptions({
+      cert: 'cert-pem',
+      key: 'key-pem',
+      minVersion: 'TLSv1.3',
+    });
     expect(connect.minVersion).toBe('TLSv1.3');
     expect(connect.maxVersion).toBeUndefined();
   });
 
   it('respects an explicit maxVersion over the cert auto-cap', () => {
-    const connect = resolveTlsConnectOptions({ cert: 'cert-pem', key: 'key-pem', maxVersion: 'TLSv1.3' });
+    const connect = resolveTlsConnectOptions({
+      cert: 'cert-pem',
+      key: 'key-pem',
+      maxVersion: 'TLSv1.3',
+    });
     expect(connect.maxVersion).toBe('TLSv1.3');
   });
 

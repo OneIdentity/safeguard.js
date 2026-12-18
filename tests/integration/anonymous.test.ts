@@ -13,7 +13,10 @@ const env = requireAppliance();
 
 describe('Anonymous Operations', () => {
   it('reads notification status without auth', async () => {
-    const http = new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) });
+    const http = new NodeHttpClient({
+      rejectUnauthorized: env.verify,
+      ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+    });
     const response = await http.request({
       url: `https://${env.host}/service/notification/v4/Status`,
       method: 'GET',
@@ -26,7 +29,10 @@ describe('Anonymous Operations', () => {
   });
 
   it('reads authentication providers without auth', async () => {
-    const http = new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) });
+    const http = new NodeHttpClient({
+      rejectUnauthorized: env.verify,
+      ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+    });
     const response = await http.request({
       url: `https://${env.host}/service/core/v4/AuthenticationProviders`,
       method: 'GET',
@@ -40,7 +46,10 @@ describe('Anonymous Operations', () => {
   });
 
   it('reads RSTS login page without auth', async () => {
-    const http = new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) });
+    const http = new NodeHttpClient({
+      rejectUnauthorized: env.verify,
+      ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+    });
     const response = await http.request({
       url: `https://${env.host}/RSTS/Login`,
       method: 'GET',
@@ -52,7 +61,10 @@ describe('Anonymous Operations', () => {
   });
 
   it('gets 401 from authenticated endpoint without token', async () => {
-    const http = new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) });
+    const http = new NodeHttpClient({
+      rejectUnauthorized: env.verify,
+      ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+    });
     const response = await http.request({
       url: `https://${env.host}/service/core/v4/Me`,
       method: 'GET',

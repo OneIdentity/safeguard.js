@@ -42,11 +42,9 @@ describe('API Invocation', () => {
     });
 
     it('lists users with query parameters', async () => {
-      const users = await client.get<Array<{ Id: number; Name: string }>>(
-        Service.CORE,
-        'Users',
-        { query: { filter: `Name eq '${env.username.toLowerCase()}'` } },
-      );
+      const users = await client.get<Array<{ Id: number; Name: string }>>(Service.CORE, 'Users', {
+        query: { filter: `Name eq '${env.username.toLowerCase()}'` },
+      });
       expect(users.length).toBeGreaterThanOrEqual(1);
     });
 
@@ -83,17 +81,13 @@ describe('API Invocation', () => {
     const userName = uniqueName('User');
 
     it('creates a user (POST)', async () => {
-      const user = await client.post<{ Id: number; Name: string }>(
-        Service.CORE,
-        'Users',
-        {
-          json: {
-            Name: userName,
-            PrimaryAuthenticationProvider: { Id: -1 },
-            AdminRoles: [],
-          },
+      const user = await client.post<{ Id: number; Name: string }>(Service.CORE, 'Users', {
+        json: {
+          Name: userName,
+          PrimaryAuthenticationProvider: { Id: -1 },
+          AdminRoles: [],
         },
-      );
+      });
       expect(user.Id).toBeGreaterThan(0);
       expect(user.Name).toBe(userName);
       userId = user.Id;
@@ -101,17 +95,16 @@ describe('API Invocation', () => {
         if (userId) {
           try {
             await client.delete(Service.CORE, `Users/${userId}`);
-          } catch { /* best effort */ }
+          } catch {
+            /* best effort */
+          }
         }
       });
     });
 
     it('reads the created user (GET by ID)', async () => {
       expect(userId).toBeDefined();
-      const user = await client.get<{ Id: number; Name: string }>(
-        Service.CORE,
-        `Users/${userId}`,
-      );
+      const user = await client.get<{ Id: number; Name: string }>(Service.CORE, `Users/${userId}`);
       expect(user.Id).toBe(userId);
       expect(user.Name).toBe(userName);
     });
@@ -137,9 +130,7 @@ describe('API Invocation', () => {
       expect(userId).toBeDefined();
       await client.delete(Service.CORE, `Users/${userId}`);
       // Verify it's gone
-      await expect(
-        client.get(Service.CORE, `Users/${userId}`),
-      ).rejects.toThrow(ApiError);
+      await expect(client.get(Service.CORE, `Users/${userId}`)).rejects.toThrow(ApiError);
       userId = undefined; // prevent double-delete in cleanup
     });
   });
@@ -159,9 +150,7 @@ describe('API Invocation', () => {
 
   describe('error handling', () => {
     it('throws ApiError for 404', async () => {
-      await expect(
-        client.get(Service.CORE, 'Users/999999999'),
-      ).rejects.toThrow(ApiError);
+      await expect(client.get(Service.CORE, 'Users/999999999')).rejects.toThrow(ApiError);
     });
 
     it('error has status property', async () => {

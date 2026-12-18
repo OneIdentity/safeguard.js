@@ -32,7 +32,11 @@ export class PkceNonInteractiveAuth implements Auth {
     return `PkceNonInteractiveAuth(port=${String(this.#callbackPort)})`;
   }
 
-  async authenticate(host: string, httpClient: HttpClient, _storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    host: string,
+    httpClient: HttpClient,
+    _storage: StorageProvider,
+  ): Promise<TokenSet> {
     const { createServer } = await import('node:http');
     const { once } = await import('node:events');
 
@@ -95,17 +99,21 @@ export class PkceNonInteractiveAuth implements Auth {
           }
 
           res.writeHead(200, { 'Content-Type': 'text/html' });
-          res.end('<html><body><h1>Authentication successful!</h1><p>You may close this window.</p></body></html>');
+          res.end(
+            '<html><body><h1>Authentication successful!</h1><p>You may close this window.</p></body></html>',
+          );
           clearTimeout(timeout);
           server.close();
           resolve(receivedCode);
         }
       });
 
-      once(server, 'error').then(([err]) => {
-        clearTimeout(timeout);
-        reject(err as Error);
-      }).catch(reject);
+      once(server, 'error')
+        .then(([err]) => {
+          clearTimeout(timeout);
+          reject(err as Error);
+        })
+        .catch(reject);
     });
 
     // Exchange code for token
@@ -170,13 +178,24 @@ export class PkceNonInteractiveAuth implements Auth {
     const { platform } = await import('node:os');
     const { execFile } = await import('node:child_process');
 
-    // Use execFile with argument arrays to prevent shell injection via host parameter
+    let target: string;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:') throw new Error('not https');
+      target = parsed.href;
+    } catch {
+      throw new ConfigurationError('Refusing to open a non-HTTPS authorization URL');
+    }
+
+    // Launch without any shell so the URL is passed as a single argument.
+    // On Windows, `cmd /c start` would re-parse the URL and treat characters
+    // such as & | ^ as command separators (truncation and command injection).
     if (platform() === 'win32') {
-      execFile('cmd', ['/c', 'start', '', url]);
+      execFile('rundll32.exe', ['url.dll,FileProtocolHandler', target]);
     } else if (platform() === 'darwin') {
-      execFile('open', [url]);
+      execFile('open', [target]);
     } else {
-      execFile('xdg-open', [url]);
+      execFile('xdg-open', [target]);
     }
   }
 }

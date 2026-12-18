@@ -28,7 +28,12 @@ export class ApiError extends SafeguardError {
   readonly status: number;
   readonly body: ApiErrorBody | null;
 
-  constructor(message: string, status: number, body: ApiErrorBody | null = null, options?: ErrorOptions) {
+  constructor(
+    message: string,
+    status: number,
+    body: ApiErrorBody | null = null,
+    options?: ErrorOptions,
+  ) {
     super(message, options);
     this.name = 'ApiError';
     this.status = status;

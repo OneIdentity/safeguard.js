@@ -12,7 +12,11 @@ export class AnonymousAuth implements Auth {
     return 'AnonymousAuth';
   }
 
-  async authenticate(_host: string, _httpClient: HttpClient, _storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    _host: string,
+    _httpClient: HttpClient,
+    _storage: StorageProvider,
+  ): Promise<TokenSet> {
     return {
       accessToken: new SecretValue(''),
       acquiredAt: Date.now(),

@@ -36,7 +36,11 @@ export class PkceAuth implements Auth {
    * Initiates the PKCE flow. If a stored authorization code exists (from callback),
    * exchanges it for a token. Otherwise, redirects to RSTS login.
    */
-  async authenticate(host: string, httpClient: HttpClient, storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    host: string,
+    httpClient: HttpClient,
+    storage: StorageProvider,
+  ): Promise<TokenSet> {
     // Check for authorization code (set by handlePkceCallback)
     const code = storage.get('safeguard_auth_code');
     if (code) {
@@ -130,7 +134,10 @@ export class PkceAuth implements Auth {
       throw ApiError.fromResponse(userTokenResponse.status, userTokenResponse.body);
     }
 
-    const userData = JSON.parse(userTokenResponse.body) as { UserToken: string; ExpiresIn?: number };
+    const userData = JSON.parse(userTokenResponse.body) as {
+      UserToken: string;
+      ExpiresIn?: number;
+    };
     const tokenSet: TokenSet = {
       accessToken: new SecretValue(userData.UserToken),
       acquiredAt: Date.now(),

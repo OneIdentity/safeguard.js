@@ -29,7 +29,11 @@ export interface Auth {
   /**
    * Refresh the token if possible. Returns new token set or null if refresh not supported.
    */
-  refreshToken?(host: string, httpClient: HttpClient, storage: StorageProvider): Promise<TokenSet | null>;
+  refreshToken?(
+    host: string,
+    httpClient: HttpClient,
+    storage: StorageProvider,
+  ): Promise<TokenSet | null>;
 
   /** Human-readable description of this auth strategy (for logging). */
   readonly description: string;

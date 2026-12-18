@@ -44,17 +44,26 @@ function patchEventsDts(filename) {
     return; // File not found, skip
   }
 
-  // Target the exact region: //#region src/secret.d.ts ... //#endregion
-  // This contains the SecretValue class declaration we need to replace with an import
+  // Older tsdown wraps the declaration in //#region src/secret.d.ts markers; newer versions
+  // emit a bare `declare class SecretValue` block (with its JSDoc) and no region markers.
   const secretRegionPattern = /\/\/#region src\/secret\.d\.ts[\s\S]*?\/\/#endregion\n/;
-  if (!secretRegionPattern.test(content)) return;
+  const secretClassPattern =
+    /(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?declare class SecretValue \{[\s\S]*?\n\}\n/;
+  const pattern = [secretRegionPattern, secretClassPattern].find((p) => p.test(content));
+  if (!pattern) {
+    // Fail the build rather than silently ship a re-declared (incompatible) SecretValue.
+    if (/\bSecretValue\b/.test(content) && !/import \{ SecretValue \}/.test(content)) {
+      throw new Error(`${filename}: SecretValue declaration not found; fix-dts.mjs needs updating`);
+    }
+    return;
+  }
 
   // Determine the correct import source based on file extension
   const importSource = filename.endsWith('.cts') ? './index.d.cts' : './index.js';
   const importStatement = `import { SecretValue } from '${importSource}';\n`;
 
-  // Remove the secret region
-  content = content.replace(secretRegionPattern, '');
+  // Remove the SecretValue declaration
+  content = content.replace(pattern, '');
 
   // Insert the import after the first existing import line
   const firstImportEnd = content.indexOf('\n') + 1;

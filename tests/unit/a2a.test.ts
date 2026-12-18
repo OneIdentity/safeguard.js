@@ -32,9 +32,7 @@ describe('A2AClient', () => {
     const call = (httpClient.request as ReturnType<typeof vi.fn>).mock.calls[0]![0];
 
     expect(secret.expose()).toBe('secret');
-    expect(call.url).toBe(
-      'https://appliance.example.com/service/a2a/v4/Credentials?type=Password',
-    );
+    expect(call.url).toBe('https://appliance.example.com/service/a2a/v4/Credentials?type=Password');
     expect(call.method).toBe('GET');
     expect(call.headers.Authorization).toBe('A2A api-key');
   });
@@ -52,9 +50,7 @@ describe('A2AClient', () => {
     await client.retrieveApiKeySecret('api-key');
     const call = (httpClient.request as ReturnType<typeof vi.fn>).mock.calls[0]![0];
 
-    expect(call.url).toBe(
-      'https://appliance.example.com/service/a2a/v4/Credentials?type=ApiKey',
-    );
+    expect(call.url).toBe('https://appliance.example.com/service/a2a/v4/Credentials?type=ApiKey');
   });
 
   it('discovers retrievable accounts via the core service', async () => {
@@ -62,9 +58,7 @@ describe('A2AClient', () => {
       auth: createAuth(),
       apiVersion: 'v3',
     });
-    const versionedHttpClient = createMockHttpClient(
-      JSON.stringify([{ Id: 1 }]),
-    );
+    const versionedHttpClient = createMockHttpClient(JSON.stringify([{ Id: 1 }]));
     versionedClient.setHttpClient(versionedHttpClient);
 
     await versionedClient.getRetrievableAccounts();
@@ -81,9 +75,7 @@ describe('A2AClient', () => {
     await client.setPassword('api-key', 'NewPassword123');
     const call = (updateClient.request as ReturnType<typeof vi.fn>).mock.calls[0]![0];
 
-    expect(call.url).toBe(
-      'https://appliance.example.com/service/a2a/v4/Credentials/Password',
-    );
+    expect(call.url).toBe('https://appliance.example.com/service/a2a/v4/Credentials/Password');
     expect(call.method).toBe('PUT');
     expect(call.body).toBe('"NewPassword123"');
   });

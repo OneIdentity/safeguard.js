@@ -1,6 +1,6 @@
 {
   "name": "@oneidentity/safeguard",
-  "version": "8.2.0",
+  "version": "8.2.2",
   "description": "One Identity Safeguard JavaScript/TypeScript SDK",
   "type": "module",
   "exports": {
@@ -74,7 +74,7 @@
   },
   "homepage": "https://github.com/OneIdentity/safeguard.js#readme",
   "dependencies": {
-    "undici": "^8.3.0"
+    "undici": "^8.14.1"
   },
   "peerDependencies": {
     "@microsoft/signalr": "^10.0.0"

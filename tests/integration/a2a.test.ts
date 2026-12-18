@@ -18,7 +18,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { requireAppliance } from './setup.js';
 import { createAdminClient, uniqueName, CleanupRegistry } from './fixtures.js';
-import { certPaths, CERT_PASSWORD, uploadTrustedCas, createCertUser, createOpsAdminClient } from './certFixtures.js';
+import {
+  certPaths,
+  CERT_PASSWORD,
+  uploadTrustedCas,
+  createCertUser,
+  createOpsAdminClient,
+} from './certFixtures.js';
 import { SafeguardClient } from '../../src/client.js';
 import { CertificateAuth } from '../../src/auth/certificate.js';
 import { NodeHttpClient } from '../../src/http/node.js';
@@ -75,7 +81,9 @@ describe('A2A Credential Retrieval', () => {
         'A2AService/Status',
       );
       a2aWasEnabled = (a2aStatus?.IsRunning ?? a2aStatus?.IsEnabled) === true;
-    } catch { /* treat unknown state as disabled */ }
+    } catch {
+      /* treat unknown state as disabled */
+    }
 
     // Create a throwaway asset + account and give the account a known password.
     const asset = await ops.post<{ Id: number }>(Service.CORE, 'Assets', {
@@ -88,7 +96,11 @@ describe('A2A Credential Retrieval', () => {
       },
     });
     cleanup.register(async () => {
-      try { await ops.delete(Service.CORE, `Assets/${asset.Id}`); } catch { /* best effort */ }
+      try {
+        await ops.delete(Service.CORE, `Assets/${asset.Id}`);
+      } catch {
+        /* best effort */
+      }
     });
 
     accountName = uniqueName('A2aAccount');
@@ -97,7 +109,11 @@ describe('A2A Credential Retrieval', () => {
     });
     accountId = account.Id;
     cleanup.register(async () => {
-      try { await ops.delete(Service.CORE, `AssetAccounts/${account.Id}`); } catch { /* best effort */ }
+      try {
+        await ops.delete(Service.CORE, `AssetAccounts/${account.Id}`);
+      } catch {
+        /* best effort */
+      }
     });
 
     await ops.put(Service.CORE, `AssetAccounts/${account.Id}/Password`, {
@@ -115,7 +131,11 @@ describe('A2A Credential Retrieval', () => {
       },
     });
     cleanup.register(async () => {
-      try { await ops.delete(Service.CORE, `A2ARegistrations/${registration.Id}`); } catch { /* best effort */ }
+      try {
+        await ops.delete(Service.CORE, `A2ARegistrations/${registration.Id}`);
+      } catch {
+        /* best effort */
+      }
     });
 
     const retrievable = await ops.post<{ ApiKey: string }>(
@@ -132,7 +152,11 @@ describe('A2A Credential Retrieval', () => {
       json: { Name: sshAccountName, Asset: { Id: asset.Id } },
     });
     cleanup.register(async () => {
-      try { await ops.delete(Service.CORE, `AssetAccounts/${sshAccount.Id}`); } catch { /* best effort */ }
+      try {
+        await ops.delete(Service.CORE, `AssetAccounts/${sshAccount.Id}`);
+      } catch {
+        /* best effort */
+      }
     });
 
     originalSshKey = generateSshPrivateKey();
@@ -151,7 +175,11 @@ describe('A2A Credential Retrieval', () => {
     await ops.post(Service.APPLIANCE, 'A2AService/Enable');
     cleanup.register(async () => {
       if (!a2aWasEnabled) {
-        try { await ops.post(Service.APPLIANCE, 'A2AService/Disable'); } catch { /* best effort */ }
+        try {
+          await ops.post(Service.APPLIANCE, 'A2AService/Disable');
+        } catch {
+          /* best effort */
+        }
       }
     });
 
@@ -204,9 +232,7 @@ describe('A2A Credential Retrieval', () => {
 
   it('rejects retrieval with an unknown API key', async () => {
     const client = createA2AClient();
-    await expect(
-      client.retrievePassword('00000000-0000-0000-0000-000000000000'),
-    ).rejects.toThrow();
+    await expect(client.retrievePassword('00000000-0000-0000-0000-000000000000')).rejects.toThrow();
   });
 
   it('retrieves the account SSH private key via A2A', async () => {

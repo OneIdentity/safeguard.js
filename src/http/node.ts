@@ -57,9 +57,7 @@ export class NodeHttpClient implements HttpClient {
   readonly #agent: Agent;
 
   constructor(tlsOptions?: TlsOptions) {
-    const hasClientCert = Boolean(
-      tlsOptions?.cert ?? tlsOptions?.key ?? tlsOptions?.pfx,
-    );
+    const hasClientCert = Boolean(tlsOptions?.cert ?? tlsOptions?.key ?? tlsOptions?.pfx);
     this.#agent = new Agent({
       connect: resolveTlsConnectOptions(tlsOptions),
       // Pin HTTP/1.1 for client-certificate connections (cert auth and A2A).
@@ -108,6 +106,8 @@ export class NodeHttpClient implements HttpClient {
   }
 
   dispose(): void {
-    this.#agent.close().catch(() => { /* already closed or destroyed */ });
+    this.#agent.close().catch(() => {
+      /* already closed or destroyed */
+    });
   }
 }

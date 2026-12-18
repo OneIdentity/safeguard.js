@@ -59,16 +59,16 @@ export async function uploadTrustedCas(
   const paths = certPaths();
   for (const certPath of [paths.rootCa, paths.intermediateCa]) {
     const pem = readFileSync(certPath, 'utf8');
-    const created = await client.post<{ Id: number }>(
-      Service.CORE,
-      'TrustedCertificates',
-      { json: { Base64CertificateData: pem } },
-    );
+    const created = await client.post<{ Id: number }>(Service.CORE, 'TrustedCertificates', {
+      json: { Base64CertificateData: pem },
+    });
     const id = created.Id;
     cleanup.register(async () => {
       try {
         await client.delete(Service.CORE, `TrustedCertificates/${id}`);
-      } catch { /* best effort */ }
+      } catch {
+        /* best effort */
+      }
     });
   }
 }
@@ -83,20 +83,18 @@ export async function createCertUser(
   name: string,
 ): Promise<{ Id: number; Name: string }> {
   const identity = thumbprint(certPaths().userPem);
-  const user = await client.post<{ Id: number; Name: string }>(
-    Service.CORE,
-    'Users',
-    {
-      json: {
-        Name: name,
-        PrimaryAuthenticationProvider: { Id: -2, Identity: identity },
-      },
+  const user = await client.post<{ Id: number; Name: string }>(Service.CORE, 'Users', {
+    json: {
+      Name: name,
+      PrimaryAuthenticationProvider: { Id: -2, Identity: identity },
     },
-  );
+  });
   cleanup.register(async () => {
     try {
       await client.delete(Service.CORE, `Users/${user.Id}`);
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
   });
   return user;
 }
@@ -125,15 +123,23 @@ export async function createOpsAdminClient(
       Name: name,
       PrimaryAuthenticationProvider: { Id: -1 },
       AdminRoles: [
-        'GlobalAdmin', 'Auditor', 'AssetAdmin', 'ApplianceAdmin',
-        'PolicyAdmin', 'UserAdmin', 'HelpdeskAdmin', 'OperationsAdmin',
+        'GlobalAdmin',
+        'Auditor',
+        'AssetAdmin',
+        'ApplianceAdmin',
+        'PolicyAdmin',
+        'UserAdmin',
+        'HelpdeskAdmin',
+        'OperationsAdmin',
       ],
     },
   });
   cleanup.register(async () => {
     try {
       await admin.delete(Service.CORE, `Users/${user.Id}`);
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
   });
 
   await admin.put(Service.CORE, `Users/${user.Id}/Password`, { json: password });
@@ -142,10 +148,12 @@ export async function createOpsAdminClient(
     auth: new PasswordAuth({ username: name, password, provider: env.provider }),
     verify: env.verify,
   });
-  client.setHttpClient(new NodeHttpClient({
-    rejectUnauthorized: env.verify,
-    ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
-  }));
+  client.setHttpClient(
+    new NodeHttpClient({
+      rejectUnauthorized: env.verify,
+      ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+    }),
+  );
   await client.connect();
   return client;
 }

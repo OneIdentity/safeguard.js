@@ -42,7 +42,8 @@ export class CertificateAuth implements Auth {
     const hasPfx = options.pfx ?? options.pfxFile;
     const hasCert = options.cert ?? options.certFile;
     const hasKey = options.key ?? options.keyFile;
-    if (!hasPfx && !hasCert) throw new ConfigurationError('CertificateAuth requires cert/certFile or pfxFile/pfx');
+    if (!hasPfx && !hasCert)
+      throw new ConfigurationError('CertificateAuth requires cert/certFile or pfxFile/pfx');
     if (!hasPfx && !hasKey) throw new ConfigurationError('CertificateAuth requires key or keyFile');
     this.#certFile = options.certFile;
     this.#keyFile = options.keyFile;
@@ -59,8 +60,18 @@ export class CertificateAuth implements Auth {
   }
 
   /** Returns the TLS options needed to create an mTLS HttpClient. */
-  getTlsOptions(): { cert?: string | Buffer; key?: string | Buffer; pfx?: string | Buffer; passphrase?: string } {
-    const opts: { cert?: string | Buffer; key?: string | Buffer; pfx?: string | Buffer; passphrase?: string } = {};
+  getTlsOptions(): {
+    cert?: string | Buffer;
+    key?: string | Buffer;
+    pfx?: string | Buffer;
+    passphrase?: string;
+  } {
+    const opts: {
+      cert?: string | Buffer;
+      key?: string | Buffer;
+      pfx?: string | Buffer;
+      passphrase?: string;
+    } = {};
     if (this.#pfx ?? this.#pfxFile) {
       opts.pfx = this.#pfx ?? this.#pfxFile!;
     } else {
@@ -71,7 +82,11 @@ export class CertificateAuth implements Auth {
     return opts;
   }
 
-  async authenticate(host: string, httpClient: HttpClient, _storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    host: string,
+    httpClient: HttpClient,
+    _storage: StorageProvider,
+  ): Promise<TokenSet> {
     // Step 1: Get RSTS token using client cert (mTLS)
     const rstsToken = await this.#getRstsToken(host, httpClient);
 
@@ -79,7 +94,11 @@ export class CertificateAuth implements Auth {
     return this.#exchangeForUserToken(host, httpClient, rstsToken);
   }
 
-  async refreshToken(host: string, httpClient: HttpClient, storage: StorageProvider): Promise<TokenSet | null> {
+  async refreshToken(
+    host: string,
+    httpClient: HttpClient,
+    storage: StorageProvider,
+  ): Promise<TokenSet | null> {
     return this.authenticate(host, httpClient, storage);
   }
 
@@ -105,7 +124,11 @@ export class CertificateAuth implements Auth {
     return data.access_token;
   }
 
-  async #exchangeForUserToken(host: string, httpClient: HttpClient, rstsToken: string): Promise<TokenSet> {
+  async #exchangeForUserToken(
+    host: string,
+    httpClient: HttpClient,
+    rstsToken: string,
+  ): Promise<TokenSet> {
     const response = await httpClient.request({
       url: `https://${host}/service/core/v4/Token/LoginResponse`,
       method: 'POST',

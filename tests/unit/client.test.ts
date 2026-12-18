@@ -100,9 +100,9 @@ describe('SafeguardClient', () => {
     it('throws if not connected', async () => {
       const disconnected = new SafeguardClient('h', { auth: createMockAuth() });
       disconnected.setHttpClient(createMockHttpClient());
-      await expect(
-        disconnected.invoke(Service.CORE, HttpMethod.GET, 'Me'),
-      ).rejects.toThrow('not connected');
+      await expect(disconnected.invoke(Service.CORE, HttpMethod.GET, 'Me')).rejects.toThrow(
+        'not connected',
+      );
     });
 
     it('sends GET with Authorization header', async () => {
@@ -266,9 +266,7 @@ describe('SafeguardClient', () => {
 
       // Fire 10 concurrent requests; all see the token as expired and must
       // refresh. With single-flight, refreshToken should be called exactly once.
-      await Promise.all(
-        Array.from({ length: 10 }, () => client.get(Service.CORE, 'v4/Me')),
-      );
+      await Promise.all(Array.from({ length: 10 }, () => client.get(Service.CORE, 'v4/Me')));
 
       expect(slowRefresh).toHaveBeenCalledTimes(1);
       expect(refreshCount).toBe(1);
@@ -304,9 +302,7 @@ describe('SafeguardClient', () => {
       await client.connect();
       // After connect, authCount === 1 and token is near-expiry.
 
-      await Promise.all(
-        Array.from({ length: 8 }, () => client.get(Service.CORE, 'v4/Me')),
-      );
+      await Promise.all(Array.from({ length: 8 }, () => client.get(Service.CORE, 'v4/Me')));
 
       // 1 call for connect + exactly 1 call for the coalesced re-auth = 2.
       expect(auth.authenticate).toHaveBeenCalledTimes(2);
@@ -346,7 +342,9 @@ describe('SafeguardClient', () => {
       // not silently return the cached rejected promise forever.
       try {
         await client.get(Service.CORE, 'v4/Me');
-      } catch { /* expected, refreshToken still throws */ }
+      } catch {
+        /* expected, refreshToken still throws */
+      }
       expect(calls).toBe(2);
     });
   });

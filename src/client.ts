@@ -128,23 +128,43 @@ export class SafeguardClient {
 
   // ─── Convenience HTTP verbs ─────────────────────────────────────────
 
-  async get<T = unknown>(service: Service, relativeUrl: string, options?: RequestOptions): Promise<T> {
+  async get<T = unknown>(
+    service: Service,
+    relativeUrl: string,
+    options?: RequestOptions,
+  ): Promise<T> {
     return this.invoke<T>(service, HttpMethod.GET, relativeUrl, options);
   }
 
-  async post<T = unknown>(service: Service, relativeUrl: string, options?: RequestOptions): Promise<T> {
+  async post<T = unknown>(
+    service: Service,
+    relativeUrl: string,
+    options?: RequestOptions,
+  ): Promise<T> {
     return this.invoke<T>(service, HttpMethod.POST, relativeUrl, options);
   }
 
-  async put<T = unknown>(service: Service, relativeUrl: string, options?: RequestOptions): Promise<T> {
+  async put<T = unknown>(
+    service: Service,
+    relativeUrl: string,
+    options?: RequestOptions,
+  ): Promise<T> {
     return this.invoke<T>(service, HttpMethod.PUT, relativeUrl, options);
   }
 
-  async delete<T = unknown>(service: Service, relativeUrl: string, options?: RequestOptions): Promise<T> {
+  async delete<T = unknown>(
+    service: Service,
+    relativeUrl: string,
+    options?: RequestOptions,
+  ): Promise<T> {
     return this.invoke<T>(service, HttpMethod.DELETE, relativeUrl, options);
   }
 
-  async patch<T = unknown>(service: Service, relativeUrl: string, options?: RequestOptions): Promise<T> {
+  async patch<T = unknown>(
+    service: Service,
+    relativeUrl: string,
+    options?: RequestOptions,
+  ): Promise<T> {
     return this.invoke<T>(service, HttpMethod.PATCH, relativeUrl, options);
   }
 
@@ -233,7 +253,11 @@ export class SafeguardClient {
 
     this.#tokenRefreshPromise = (async (): Promise<void> => {
       if (this.#auth.refreshToken) {
-        const refreshed = await this.#auth.refreshToken(this.#host, this.#httpClient!, this.#storage);
+        const refreshed = await this.#auth.refreshToken(
+          this.#host,
+          this.#httpClient!,
+          this.#storage,
+        );
         if (refreshed) {
           this.#tokenSet = refreshed;
           return;

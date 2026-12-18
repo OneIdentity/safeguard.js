@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { EventEmitter } from 'node:events';
 import { PkceNonInteractiveAuth } from '../../../src/auth/pkce-noninteractive.js';
 import { MemoryStorage } from '../../../src/storage/memory.js';
@@ -7,7 +7,12 @@ import type { HttpClient } from '../../../src/http/types.js';
 const mocks = vi.hoisted(() => ({
   listen: vi.fn(),
   close: vi.fn(),
-  server: undefined as unknown as EventEmitter & { listen: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> },
+  execFile: vi.fn(),
+  platform: 'linux' as string,
+  server: undefined as unknown as EventEmitter & {
+    listen: ReturnType<typeof vi.fn>;
+    close: ReturnType<typeof vi.fn>;
+  },
 }));
 
 vi.mock('node:http', async () => {
@@ -27,7 +32,11 @@ vi.mock('node:http', async () => {
 });
 
 vi.mock('node:child_process', () => ({
-  execFile: vi.fn(),
+  execFile: mocks.execFile,
+}));
+
+vi.mock('node:os', () => ({
+  platform: () => mocks.platform,
 }));
 
 describe('PkceNonInteractiveAuth — loopback bind', () => {
@@ -57,5 +66,47 @@ describe('PkceNonInteractiveAuth — loopback bind', () => {
     // Abort the flow so the promise settles and the test exits cleanly.
     mocks.server.emit('error', new Error('test abort'));
     await promise;
+  });
+});
+
+describe('PkceNonInteractiveAuth — browser launch', () => {
+  beforeEach(() => {
+    mocks.execFile.mockClear();
+  });
+
+  async function launch(platform: string, host: string): Promise<unknown[]> {
+    mocks.platform = platform;
+    const auth = new PkceNonInteractiveAuth({ callbackPort: 18401 });
+    const httpClient: HttpClient = { request: vi.fn() } as unknown as HttpClient;
+    const promise = auth.authenticate(host, httpClient, new MemoryStorage()).catch(() => {
+      /* expected: we abort the flow below */
+    });
+    for (let i = 0; i < 50 && mocks.execFile.mock.calls.length === 0; i++) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    mocks.server.emit('error', new Error('test abort'));
+    await promise;
+    expect(mocks.execFile).toHaveBeenCalledTimes(1);
+    return mocks.execFile.mock.calls[0]!;
+  }
+
+  it('uses rundll32 (not cmd.exe) on Windows and passes the URL as one argument', async () => {
+    const [file, args] = await launch('win32', 'host.example&calc');
+    expect(file).toBe('rundll32.exe');
+    const [handler, url] = args as string[];
+    expect(handler).toBe('url.dll,FileProtocolHandler');
+    expect((args as string[]).length).toBe(2);
+    expect(url).toMatch(/^https:\/\/host\.example&calc\/RSTS\/Login\?/);
+    expect(url).toContain('&client_id=safeguard.js&');
+  });
+
+  it.each([
+    ['darwin', 'open'],
+    ['linux', 'xdg-open'],
+  ])('on %s launches %s with the HTTPS authorization URL', async (platform, command) => {
+    const [file, args] = await launch(platform, 'host.example');
+    expect(file).toBe(command);
+    expect(args).toHaveLength(1);
+    expect((args as string[])[0]).toMatch(/^https:\/\/host\.example\/RSTS\/Login\?/);
   });
 });

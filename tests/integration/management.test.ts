@@ -30,17 +30,13 @@ describe('User Management', () => {
     const userName = uniqueName('User');
 
     it('creates a local user', async () => {
-      const user = await client.post<{ Id: number; Name: string }>(
-        Service.CORE,
-        'Users',
-        {
-          json: {
-            Name: userName,
-            PrimaryAuthenticationProvider: { Id: -1 },
-            AdminRoles: [],
-          },
+      const user = await client.post<{ Id: number; Name: string }>(Service.CORE, 'Users', {
+        json: {
+          Name: userName,
+          PrimaryAuthenticationProvider: { Id: -1 },
+          AdminRoles: [],
         },
-      );
+      });
       expect(user.Id).toBeGreaterThan(0);
       expect(user.Name).toBe(userName);
       userId = user.Id;
@@ -48,18 +44,18 @@ describe('User Management', () => {
         if (userId) {
           try {
             await client.delete(Service.CORE, `Users/${userId}`);
-          } catch { /* best effort */ }
+          } catch {
+            /* best effort */
+          }
         }
       });
     });
 
     it('finds the user by filter', async () => {
       expect(userId).toBeDefined();
-      const users = await client.get<Array<{ Id: number; Name: string }>>(
-        Service.CORE,
-        'Users',
-        { query: { filter: `Name eq '${userName}'` } },
-      );
+      const users = await client.get<Array<{ Id: number; Name: string }>>(Service.CORE, 'Users', {
+        query: { filter: `Name eq '${userName}'` },
+      });
       expect(users.length).toBe(1);
       expect(users[0]!.Id).toBe(userId);
     });
@@ -85,11 +81,9 @@ describe('User Management', () => {
       expect(userId).toBeDefined();
       await client.delete(Service.CORE, `Users/${userId}`);
       // Verify gone
-      const users = await client.get<Array<{ Id: number }>>(
-        Service.CORE,
-        'Users',
-        { query: { filter: `Name eq '${userName}'` } },
-      );
+      const users = await client.get<Array<{ Id: number }>>(Service.CORE, 'Users', {
+        query: { filter: `Name eq '${userName}'` },
+      });
       expect(users.length).toBe(0);
       userId = undefined;
     });
@@ -102,17 +96,13 @@ describe('User Management', () => {
     it('creates multiple users', async () => {
       for (let i = 0; i < 3; i++) {
         const name = uniqueName(`Batch${i}`);
-        const user = await client.post<{ Id: number; Name: string }>(
-          Service.CORE,
-          'Users',
-          {
-            json: {
-              Name: name,
-              PrimaryAuthenticationProvider: { Id: -1 },
-              AdminRoles: [],
-            },
+        const user = await client.post<{ Id: number; Name: string }>(Service.CORE, 'Users', {
+          json: {
+            Name: name,
+            PrimaryAuthenticationProvider: { Id: -1 },
+            AdminRoles: [],
           },
-        );
+        });
         userNames.push(name);
         userIds.push(user.Id);
       }
@@ -120,10 +110,7 @@ describe('User Management', () => {
     });
 
     it('lists all created users', async () => {
-      const allUsers = await client.get<Array<{ Id: number; Name: string }>>(
-        Service.CORE,
-        'Users',
-      );
+      const allUsers = await client.get<Array<{ Id: number; Name: string }>>(Service.CORE, 'Users');
       for (const id of userIds) {
         expect(allUsers.find((u) => u.Id === id)).toBeDefined();
       }
@@ -135,11 +122,9 @@ describe('User Management', () => {
       }
       // Verify all gone
       for (const name of userNames) {
-        const remaining = await client.get<Array<{ Id: number }>>(
-          Service.CORE,
-          'Users',
-          { query: { filter: `Name eq '${name}'` } },
-        );
+        const remaining = await client.get<Array<{ Id: number }>>(Service.CORE, 'Users', {
+          query: { filter: `Name eq '${name}'` },
+        });
         expect(remaining.length).toBe(0);
       }
     });
