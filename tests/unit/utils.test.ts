@@ -24,9 +24,7 @@ describe('buildServiceUrl', () => {
   });
 
   it('builds RSTS URL (special case)', () => {
-    expect(buildServiceUrl('sg.example.com', Service.RSTS)).toBe(
-      'https://sg.example.com/RSTS',
-    );
+    expect(buildServiceUrl('sg.example.com', Service.RSTS)).toBe('https://sg.example.com/RSTS');
   });
 
   it('builds notification service URL', () => {

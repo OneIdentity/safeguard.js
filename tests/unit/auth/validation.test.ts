@@ -8,21 +8,21 @@ import { ConfigurationError } from '../../../src/errors.js';
 describe('Auth constructor validation', () => {
   describe('PasswordAuth', () => {
     it('requires username', () => {
-      expect(
-        () => new PasswordAuth({ username: '', password: 'p', provider: 'local' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new PasswordAuth({ username: '', password: 'p', provider: 'local' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('requires password', () => {
-      expect(
-        () => new PasswordAuth({ username: 'u', password: '', provider: 'local' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new PasswordAuth({ username: 'u', password: '', provider: 'local' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('requires provider', () => {
-      expect(
-        () => new PasswordAuth({ username: 'u', password: 'p', provider: '' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new PasswordAuth({ username: 'u', password: 'p', provider: '' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('accepts valid options', () => {
@@ -33,15 +33,15 @@ describe('Auth constructor validation', () => {
 
   describe('CertificateAuth', () => {
     it('requires certFile or pfxFile', () => {
-      expect(
-        () => new CertificateAuth({ certFile: '', keyFile: 'k.pem' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new CertificateAuth({ certFile: '', keyFile: 'k.pem' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('requires keyFile when using cert (not pfx)', () => {
-      expect(
-        () => new CertificateAuth({ certFile: 'c.pem', keyFile: '' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new CertificateAuth({ certFile: 'c.pem', keyFile: '' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('accepts PFX without keyFile', () => {
@@ -57,15 +57,15 @@ describe('Auth constructor validation', () => {
 
   describe('PkceAuth', () => {
     it('requires redirectUri', () => {
-      expect(
-        () => new PkceAuth({ redirectUri: '', provider: 'local' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new PkceAuth({ redirectUri: '', provider: 'local' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('requires provider', () => {
-      expect(
-        () => new PkceAuth({ redirectUri: 'https://app/callback', provider: '' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new PkceAuth({ redirectUri: 'https://app/callback', provider: '' })).toThrow(
+        ConfigurationError,
+      );
     });
 
     it('accepts valid options', () => {
@@ -76,9 +76,7 @@ describe('Auth constructor validation', () => {
 
   describe('TokenAuth', () => {
     it('requires accessToken', () => {
-      expect(
-        () => new TokenAuth({ accessToken: '' }),
-      ).toThrow(ConfigurationError);
+      expect(() => new TokenAuth({ accessToken: '' })).toThrow(ConfigurationError);
     });
 
     it('accepts valid token', () => {

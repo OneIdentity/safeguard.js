@@ -33,7 +33,11 @@ export class PasswordAuth implements Auth {
     return `PasswordAuth(${this.#username}@${this.#provider})`;
   }
 
-  async authenticate(host: string, httpClient: HttpClient, _storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    host: string,
+    httpClient: HttpClient,
+    _storage: StorageProvider,
+  ): Promise<TokenSet> {
     // Step 1: Get RSTS token
     const rstsToken = await this.#getRstsToken(host, httpClient);
 
@@ -43,7 +47,11 @@ export class PasswordAuth implements Auth {
     return userToken;
   }
 
-  async refreshToken(host: string, httpClient: HttpClient, storage: StorageProvider): Promise<TokenSet | null> {
+  async refreshToken(
+    host: string,
+    httpClient: HttpClient,
+    storage: StorageProvider,
+  ): Promise<TokenSet | null> {
     // Password auth can always re-authenticate
     return this.authenticate(host, httpClient, storage);
   }
@@ -72,7 +80,11 @@ export class PasswordAuth implements Auth {
     return data.access_token;
   }
 
-  async #exchangeForUserToken(host: string, httpClient: HttpClient, rstsToken: string): Promise<TokenSet> {
+  async #exchangeForUserToken(
+    host: string,
+    httpClient: HttpClient,
+    rstsToken: string,
+  ): Promise<TokenSet> {
     const response = await httpClient.request({
       url: `https://${host}/service/core/v4/Token/LoginResponse`,
       method: 'POST',

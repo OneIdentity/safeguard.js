@@ -43,11 +43,9 @@ describe('Settings Read/Write', () => {
   });
 
   it('reads a specific setting by name', async () => {
-    const settings = await client.get<Setting[]>(
-      Service.CORE,
-      'Settings',
-      { query: { filter: "Name eq 'Inform User of Bad Password'" } },
-    );
+    const settings = await client.get<Setting[]>(Service.CORE, 'Settings', {
+      query: { filter: "Name eq 'Inform User of Bad Password'" },
+    });
     expect(settings.length).toBe(1);
     expect(settings[0]!.Name).toBe('Inform User of Bad Password');
     expect(['0', '1']).toContain(settings[0]!.Value);
@@ -56,11 +54,9 @@ describe('Settings Read/Write', () => {
   it('writes a setting back to its current value (idempotent PUT)', async () => {
     const settingName = 'Inform User of Bad Password';
     // Read current value
-    const settings = await client.get<Setting[]>(
-      Service.CORE,
-      'Settings',
-      { query: { filter: `Name eq '${settingName}'` } },
-    );
+    const settings = await client.get<Setting[]>(Service.CORE, 'Settings', {
+      query: { filter: `Name eq '${settingName}'` },
+    });
     const original = settings[0]!;
 
     // PUT targets the specific setting by name in the path

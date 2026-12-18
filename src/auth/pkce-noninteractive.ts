@@ -32,7 +32,11 @@ export class PkceNonInteractiveAuth implements Auth {
     return `PkceNonInteractiveAuth(port=${String(this.#callbackPort)})`;
   }
 
-  async authenticate(host: string, httpClient: HttpClient, _storage: StorageProvider): Promise<TokenSet> {
+  async authenticate(
+    host: string,
+    httpClient: HttpClient,
+    _storage: StorageProvider,
+  ): Promise<TokenSet> {
     const { createServer } = await import('node:http');
     const { once } = await import('node:events');
 
@@ -95,17 +99,21 @@ export class PkceNonInteractiveAuth implements Auth {
           }
 
           res.writeHead(200, { 'Content-Type': 'text/html' });
-          res.end('<html><body><h1>Authentication successful!</h1><p>You may close this window.</p></body></html>');
+          res.end(
+            '<html><body><h1>Authentication successful!</h1><p>You may close this window.</p></body></html>',
+          );
           clearTimeout(timeout);
           server.close();
           resolve(receivedCode);
         }
       });
 
-      once(server, 'error').then(([err]) => {
-        clearTimeout(timeout);
-        reject(err as Error);
-      }).catch(reject);
+      once(server, 'error')
+        .then(([err]) => {
+          clearTimeout(timeout);
+          reject(err as Error);
+        })
+        .catch(reject);
     });
 
     // Exchange code for token

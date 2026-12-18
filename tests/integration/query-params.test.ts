@@ -30,30 +30,21 @@ describe('Query Parameters', () => {
   });
 
   it('supports limit to restrict results', async () => {
-    const allUsers = await client.get<Array<{ Id: number }>>(
-      Service.CORE,
-      'Users',
-    );
-    const limited = await client.get<Array<{ Id: number }>>(
-      Service.CORE,
-      'Users',
-      { query: { limit: 2 } },
-    );
+    const allUsers = await client.get<Array<{ Id: number }>>(Service.CORE, 'Users');
+    const limited = await client.get<Array<{ Id: number }>>(Service.CORE, 'Users', {
+      query: { limit: 2 },
+    });
     expect(limited.length).toBe(2);
     expect(allUsers.length).toBeGreaterThan(2);
   });
 
   it('supports page + limit for pagination', async () => {
-    const page0 = await client.get<Array<{ Id: number; Name: string }>>(
-      Service.CORE,
-      'Users',
-      { query: { page: 0, limit: 2 } },
-    );
-    const page1 = await client.get<Array<{ Id: number; Name: string }>>(
-      Service.CORE,
-      'Users',
-      { query: { page: 1, limit: 2 } },
-    );
+    const page0 = await client.get<Array<{ Id: number; Name: string }>>(Service.CORE, 'Users', {
+      query: { page: 0, limit: 2 },
+    });
+    const page1 = await client.get<Array<{ Id: number; Name: string }>>(Service.CORE, 'Users', {
+      query: { page: 1, limit: 2 },
+    });
     expect(page0.length).toBe(2);
     expect(page1.length).toBeGreaterThanOrEqual(1);
     // Pages should not overlap
@@ -65,37 +56,35 @@ describe('Query Parameters', () => {
   });
 
   it('supports orderby ascending', async () => {
-    const ascending = await client.get<Array<{ Name: string }>>(
-      Service.CORE,
-      'Users',
-      { query: { orderby: 'Name' } },
-    );
+    const ascending = await client.get<Array<{ Name: string }>>(Service.CORE, 'Users', {
+      query: { orderby: 'Name' },
+    });
     // Verify sorted ascending (case-insensitive)
     for (let i = 1; i < ascending.length; i++) {
-      const cmp = ascending[i - 1]!.Name.localeCompare(ascending[i]!.Name, undefined, { sensitivity: 'base' });
+      const cmp = ascending[i - 1]!.Name.localeCompare(ascending[i]!.Name, undefined, {
+        sensitivity: 'base',
+      });
       expect(cmp).toBeLessThanOrEqual(0);
     }
   });
 
   it('supports orderby descending with minus prefix', async () => {
-    const descending = await client.get<Array<{ Name: string }>>(
-      Service.CORE,
-      'Users',
-      { query: { orderby: '-Name' } },
-    );
+    const descending = await client.get<Array<{ Name: string }>>(Service.CORE, 'Users', {
+      query: { orderby: '-Name' },
+    });
     // Verify sorted descending (case-insensitive)
     for (let i = 1; i < descending.length; i++) {
-      const cmp = descending[i - 1]!.Name.localeCompare(descending[i]!.Name, undefined, { sensitivity: 'base' });
+      const cmp = descending[i - 1]!.Name.localeCompare(descending[i]!.Name, undefined, {
+        sensitivity: 'base',
+      });
       expect(cmp).toBeGreaterThanOrEqual(0);
     }
   });
 
   it('supports fields to select specific properties', async () => {
-    const sparse = await client.get<Array<Record<string, unknown>>>(
-      Service.CORE,
-      'Users',
-      { query: { limit: 1, fields: 'Id,Name' } },
-    );
+    const sparse = await client.get<Array<Record<string, unknown>>>(Service.CORE, 'Users', {
+      query: { limit: 1, fields: 'Id,Name' },
+    });
     const keys = Object.keys(sparse[0]!);
     expect(keys).toContain('Id');
     expect(keys).toContain('Name');
@@ -104,14 +93,14 @@ describe('Query Parameters', () => {
   });
 
   it('combines limit + orderby', async () => {
-    const topDesc = await client.get<Array<{ Name: string }>>(
-      Service.CORE,
-      'Users',
-      { query: { limit: 2, orderby: '-Name' } },
-    );
+    const topDesc = await client.get<Array<{ Name: string }>>(Service.CORE, 'Users', {
+      query: { limit: 2, orderby: '-Name' },
+    });
     expect(topDesc.length).toBe(2);
     // Should be in descending order
-    const cmp = topDesc[0]!.Name.localeCompare(topDesc[1]!.Name, undefined, { sensitivity: 'base' });
+    const cmp = topDesc[0]!.Name.localeCompare(topDesc[1]!.Name, undefined, {
+      sensitivity: 'base',
+    });
     expect(cmp).toBeGreaterThanOrEqual(0);
   });
 });

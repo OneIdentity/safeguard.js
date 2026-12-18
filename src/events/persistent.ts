@@ -176,7 +176,11 @@ export class PersistentSafeguardEventListener {
     }
     this.#tokenRefreshPromise = (async (): Promise<void> => {
       if (this.#auth.refreshToken) {
-        const refreshed = await this.#auth.refreshToken(this.#host, this.#httpClient, this.#storage);
+        const refreshed = await this.#auth.refreshToken(
+          this.#host,
+          this.#httpClient,
+          this.#storage,
+        );
         if (refreshed) {
           this.#tokenSet = refreshed;
           return;

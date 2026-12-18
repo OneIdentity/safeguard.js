@@ -24,25 +24,17 @@ describe('Request Timeout', () => {
   });
 
   it('throws on impossibly short timeout (1ms)', async () => {
-    await expect(
-      client.get(Service.CORE, 'Me', { timeout: 1 }),
-    ).rejects.toThrow();
+    await expect(client.get(Service.CORE, 'Me', { timeout: 1 })).rejects.toThrow();
   });
 
   it('succeeds with generous timeout', async () => {
-    const me = await client.get<{ Id: number }>(
-      Service.CORE,
-      'Me',
-      { timeout: 30_000 },
-    );
+    const me = await client.get<{ Id: number }>(Service.CORE, 'Me', { timeout: 30_000 });
     expect(me.Id).toBeDefined();
   });
 
   it('per-request timeout does not affect subsequent requests', async () => {
     // First request with very short timeout should fail
-    await expect(
-      client.get(Service.CORE, 'Me', { timeout: 1 }),
-    ).rejects.toThrow();
+    await expect(client.get(Service.CORE, 'Me', { timeout: 1 })).rejects.toThrow();
 
     // Subsequent request with default timeout should succeed
     const me = await client.get<{ Id: number }>(Service.CORE, 'Me');

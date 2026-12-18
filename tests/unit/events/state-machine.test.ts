@@ -18,16 +18,30 @@ function createMockConnection() {
     on: vi.fn((method: string, handler: (...args: unknown[]) => void) => {
       handlers[method] = handler;
     }),
-    onclose: vi.fn((cb: () => void) => { closeCallbacks.push(cb); }),
-    onreconnecting: vi.fn((cb: () => void) => { reconnectingCallbacks.push(cb); }),
-    onreconnected: vi.fn((cb: () => void) => { reconnectedCallbacks.push(cb); }),
+    onclose: vi.fn((cb: () => void) => {
+      closeCallbacks.push(cb);
+    }),
+    onreconnecting: vi.fn((cb: () => void) => {
+      reconnectingCallbacks.push(cb);
+    }),
+    onreconnected: vi.fn((cb: () => void) => {
+      reconnectedCallbacks.push(cb);
+    }),
     start: vi.fn(async () => {}),
     stop: vi.fn(async () => {}),
     // Test helpers
-    _emit(method: string, ...args: unknown[]) { handlers[method]?.(...args); },
-    _triggerClose() { closeCallbacks.forEach(cb => cb()); },
-    _triggerReconnecting() { reconnectingCallbacks.forEach(cb => cb()); },
-    _triggerReconnected() { reconnectedCallbacks.forEach(cb => cb()); },
+    _emit(method: string, ...args: unknown[]) {
+      handlers[method]?.(...args);
+    },
+    _triggerClose() {
+      closeCallbacks.forEach((cb) => cb());
+    },
+    _triggerReconnecting() {
+      reconnectingCallbacks.forEach((cb) => cb());
+    },
+    _triggerReconnected() {
+      reconnectedCallbacks.forEach((cb) => cb());
+    },
   };
 }
 
@@ -150,7 +164,7 @@ describe('PersistentSafeguardEventListener', () => {
 
   it('transitions through starting → connected', async () => {
     const states: EventListenerState[] = [];
-    persistent.onStateChange(s => states.push(s));
+    persistent.onStateChange((s) => states.push(s));
     await persistent.start();
     expect(states).toEqual(['starting', 'connected']);
   });
@@ -199,8 +213,7 @@ describe('PersistentSafeguardEventListener', () => {
     await limited.start();
 
     // Now make reconnect attempts fail
-    conn.start.mockRejectedValueOnce(new Error('fail'))
-      .mockRejectedValueOnce(new Error('fail'));
+    conn.start.mockRejectedValueOnce(new Error('fail')).mockRejectedValueOnce(new Error('fail'));
 
     conn._triggerClose();
 

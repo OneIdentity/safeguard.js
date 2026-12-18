@@ -40,10 +40,7 @@ describe('Authentication', () => {
       if (!adminClient?.isConnected) {
         adminClient = await createAdminClient(env);
       }
-      const me = await adminClient.get<{ Id: number; Name: string }>(
-        Service.CORE,
-        'Me',
-      );
+      const me = await adminClient.get<{ Id: number; Name: string }>(Service.CORE, 'Me');
       expect(me.Id).toBeDefined();
       expect(me.Name).toBeTruthy();
     });
@@ -57,7 +54,12 @@ describe('Authentication', () => {
         }),
         verify: env.verify,
       });
-      client.setHttpClient(new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) }));
+      client.setHttpClient(
+        new NodeHttpClient({
+          rejectUnauthorized: env.verify,
+          ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+        }),
+      );
 
       // RSTS returns 400 for bad credentials (not 401), so auth throws ApiError
       await expect(client.connect()).rejects.toThrow();
@@ -72,7 +74,12 @@ describe('Authentication', () => {
         }),
         verify: env.verify,
       });
-      client.setHttpClient(new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) }));
+      client.setHttpClient(
+        new NodeHttpClient({
+          rejectUnauthorized: env.verify,
+          ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+        }),
+      );
 
       await expect(client.connect()).rejects.toThrow();
     });
@@ -99,7 +106,12 @@ describe('Authentication', () => {
         }),
         verify: env.verify,
       });
-      freshClient.setHttpClient(new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) }));
+      freshClient.setHttpClient(
+        new NodeHttpClient({
+          rejectUnauthorized: env.verify,
+          ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+        }),
+      );
       await freshClient.connect();
 
       // Now use the token lifetime to verify it's valid

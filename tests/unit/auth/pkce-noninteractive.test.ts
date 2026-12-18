@@ -7,7 +7,10 @@ import type { HttpClient } from '../../../src/http/types.js';
 const mocks = vi.hoisted(() => ({
   listen: vi.fn(),
   close: vi.fn(),
-  server: undefined as unknown as EventEmitter & { listen: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> },
+  server: undefined as unknown as EventEmitter & {
+    listen: ReturnType<typeof vi.fn>;
+    close: ReturnType<typeof vi.fn>;
+  },
 }));
 
 vi.mock('node:http', async () => {

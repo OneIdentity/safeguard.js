@@ -3,11 +3,7 @@ import type { CertificateAuth } from '../auth/certificate.js';
 import { SecretValue } from '../secret.js';
 import { ConfigurationError, ApiError } from '../errors.js';
 import { SshKeyFormat } from './types.js';
-import type {
-  RetrievableAccount,
-  BrokeredAccessRequest,
-  BrokeredAccessResponse,
-} from './types.js';
+import type { RetrievableAccount, BrokeredAccessRequest, BrokeredAccessResponse } from './types.js';
 
 export interface A2AClientOptions {
   /** Certificate-based auth (A2A always uses client certificates). */

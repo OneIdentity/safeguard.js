@@ -2,11 +2,7 @@
  * Event listener connection states.
  */
 export type EventListenerState =
-  | 'starting'
-  | 'connected'
-  | 'disconnected'
-  | 'reconnecting'
-  | 'stopped';
+  'starting' | 'connected' | 'disconnected' | 'reconnecting' | 'stopped';
 
 /**
  * Handler for Safeguard events (NotifyEventAsync messages from SignalR).

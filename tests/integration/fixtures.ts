@@ -68,7 +68,7 @@ export async function ensureResourceOwnerGrant(client: SafeguardClient): Promise
   if (response.ApplianceCurrentState !== 'Online') {
     throw new Error(
       `Appliance is not online (state: ${response.ApplianceCurrentState ?? 'unknown'}). ` +
-      'Integration tests require a fully operational appliance.',
+        'Integration tests require a fully operational appliance.',
     );
   }
 }

@@ -17,7 +17,11 @@ describe('Token Lifecycle', () => {
 
   afterAll(async () => {
     for (const c of clients) {
-      try { await c.disconnect(); } catch { /* ignore already-disposed */ }
+      try {
+        await c.disconnect();
+      } catch {
+        /* ignore already-disposed */
+      }
     }
   });
 
@@ -48,9 +52,7 @@ describe('Token Lifecycle', () => {
     expect(client.isConnected).toBe(false);
 
     // After disconnect, API calls should fail
-    await expect(
-      client.get(Service.CORE, 'Me'),
-    ).rejects.toThrow(ConfigurationError);
+    await expect(client.get(Service.CORE, 'Me')).rejects.toThrow(ConfigurationError);
 
     // Reconnect with a fresh client
     const client2 = await createAdminClient(env);

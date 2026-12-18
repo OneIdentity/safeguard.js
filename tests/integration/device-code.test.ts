@@ -64,7 +64,12 @@ function withoutDeviceCode(value: string): string {
 
 function newDeviceCodeClient(auth: DeviceCodeAuth): SafeguardClient {
   const client = new SafeguardClient(env.host, { auth, verify: env.verify });
-  client.setHttpClient(new NodeHttpClient({ rejectUnauthorized: env.verify, ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}) }));
+  client.setHttpClient(
+    new NodeHttpClient({
+      rejectUnauthorized: env.verify,
+      ...(env.caFile ? { ca: readFileSync(env.caFile) } : {}),
+    }),
+  );
   return client;
 }
 
