@@ -178,13 +178,24 @@ export class PkceNonInteractiveAuth implements Auth {
     const { platform } = await import('node:os');
     const { execFile } = await import('node:child_process');
 
-    // Use execFile with argument arrays to prevent shell injection via host parameter
+    let target: string;
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:') throw new Error('not https');
+      target = parsed.href;
+    } catch {
+      throw new ConfigurationError('Refusing to open a non-HTTPS authorization URL');
+    }
+
+    // Launch without any shell so the URL is passed as a single argument.
+    // On Windows, `cmd /c start` would re-parse the URL and treat characters
+    // such as & | ^ as command separators (truncation and command injection).
     if (platform() === 'win32') {
-      execFile('cmd', ['/c', 'start', '', url]);
+      execFile('rundll32.exe', ['url.dll,FileProtocolHandler', target]);
     } else if (platform() === 'darwin') {
-      execFile('open', [url]);
+      execFile('open', [target]);
     } else {
-      execFile('xdg-open', [url]);
+      execFile('xdg-open', [target]);
     }
   }
 }
